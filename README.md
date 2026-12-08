@@ -48,7 +48,7 @@ pip install -r requirements.txt
 (`websockets` is for `setup_obs.py`. `pillow` + `opencv-python` are only needed for `crop_qr.py`.)
 
 > ⚠️ **PowerShell says "running scripts is disabled on this system"** when you run the activate line? That's Windows'
-> default setting. Run this once, press **Y**, then run `.venv\Scripts\activate` again:
+> default setting. Run this once (if it asks, press **Y**), then run `.venv\Scripts\activate` again:
 > ```powershell
 > Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 > ```
@@ -148,10 +148,14 @@ After any change, refresh `preview.html` to check it.
 ## 🔌 Step 4: Turn on OBS WebSocket (one time only)
 
 1. Open OBS → **Tools → WebSocket Server Settings**
-2. Tick ✅ **Enable WebSocket server**
-3. Click **Show Connect Info** and copy the **Server Password**
-4. In the project folder, copy `local.config.example.js` and name the copy **`local.config.js`**
-5. In it, replace `PASTE_YOUR_OBS_WEBSOCKET_PASSWORD_HERE` with your password
+2. Tick ✅ **Enable WebSocket server** (keep **Enable Authentication** ticked) → **Apply**
+3. In the project folder, copy `local.config.example.js` and name the copy **`local.config.js`**
+4. Back in OBS: **Show Connect Info** → click **Copy** next to **Server Password**
+   (do this *after* step 3: copying a file replaces what's in your clipboard)
+5. Open `local.config.js` and replace `PASTE_YOUR_OBS_WEBSOCKET_PASSWORD_HERE` with your password (**Ctrl + V**) → save
+
+> 🛡️ If Windows Firewall asks whether OBS may use public and private networks, you can click **Cancel**: the overlay
+> only talks to OBS on this same PC.
 
 > 🔒 `local.config.js` never goes to GitHub (it's in `.gitignore`), so your password stays private.
 > (If you skip this step, the script in Step 5 asks for the password and creates the file for you.)
@@ -303,7 +307,7 @@ and **Sources → + → Browser → Add existing → `Studio QR - …`**. Or run
 | Message / problem | Fix |
 |---|---|
 | `websockets module is not installed` / `Pillow is not installed` | Activate the venv first (`.venv\Scripts\activate`), or do the install in Step 1 |
-| `running scripts is disabled on this system` (PowerShell, on `activate`) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, press **Y**, then activate again (Step 1) |
+| `running scripts is disabled on this system` (PowerShell, on `activate`) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (press **Y** if it asks), then activate again (Step 1) |
 | `Could not connect to OBS` | Is OBS open? Is the WebSocket server on (Step 4)? |
 | `Wrong OBS password` | Copy-paste the password into `local.config.js` again |
 | `Mistake in config.js (line ~12)` | Check the quotes and commas on that line |
