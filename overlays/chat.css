@@ -21,6 +21,9 @@ yt-reaction-control-panel-overlay-view-model, #timestamp, #menu, #chat-badges {
   display: none !important;
 }
 #item-scroller { overflow: hidden !important; }
+/* An old or ended stream link shows "Chat is disabled for this live stream" on a white panel: hide it
+   (paste the new stream's link in the Studio Control dock and press SET CHAT) */
+yt-live-chat-message-renderer { display: none !important; }
 
 /* message bubble */
 yt-live-chat-text-message-renderer,

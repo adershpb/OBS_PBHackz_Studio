@@ -323,6 +323,7 @@ and **Sources → + → Browser → Add existing → `Studio QR - …`**. Or run
 | `Wrong OBS password` | Copy-paste the password into `local.config.js` again |
 | `Mistake in config.js (line ~12)` | Check the quotes and commas on that line |
 | Chat box is empty | Did you press SET CHAT (Step 7)? Is the stream "Made for kids"? Right-click the chat source → **Refresh** |
+| Chat box was white after reopening OBS | It still had the last (ended) stream's link. Paste the new stream's link in the dock and press **SET CHAT**. Get the newest `overlays/chat.css` (`git pull`, then `python setup_obs.py`): it hides that old-stream message |
 | Can't find `Studio YouTube Chat` / `Studio Chat Frame` in Sources | They're inside the `Studio • Chat Box` scene. Click that scene in the **Scenes** panel first |
 | Dock shows "Couldn't load that page! File not found" | The dock URL points to the wrong folder. Use the URL `setup_obs.py` prints at the end (Step 6) |
 | Dock says "NO PASSWORD" | `local.config.js` hasn't been created yet (Step 4) |
