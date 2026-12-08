@@ -236,9 +236,11 @@ This builds exactly what `setup_obs.py` builds.
 > ⚠️ If you already ran `setup_obs.py`, these sources already exist. You don't need to do this, and OBS won't allow a second source with the same name.
 
 **Before you start**
-- **Use the source names shown here.** The Studio Control dock finds the sources by name.
-  When you click **Sources → + → Browser**, OBS asks **Create new** with the name `Browser`: type the right name there.
-  (Forgot? Right-click the source → **Rename**.)
+- **Use the source names shown here** (copy them from this page: `Studio • Chat Box` has a special dot). The Studio Control
+  dock finds the sources by name.
+- **Adding a source (OBS 33):** **Sources → +** opens the **Add Source** window → click the type (e.g. **Browser**) →
+  **Add a new Browser**. OBS names it `Browser` and opens its settings: fill them in → **OK**, then right-click the source →
+  **Rename** and type the right name. (Older OBS asks for the name first, under **Create new**: type it there.)
 - In the examples the project folder is `D:\OBS_PBHackz_Studio`. Use your own path.
 - To set a source's position/crop: right-click it → **Transform → Edit Transform…**
 
@@ -281,8 +283,8 @@ the URL is `https://www.youtube.com/live_chat?is_popout=1&v=AbCdEfGhIjK`. You on
 
 **A. Chat box** (its own little scene, so it moves as one piece)
 1. **Scenes → +** → name it `Studio • Chat Box`.
-2. With that scene selected: **Sources → + → Browser** → name `Studio Chat Frame` → fill in as in the table → **OK**.
-3. **Sources → + → Browser** → name `Studio YouTube Chat` → fill in as in the table → **OK**.
+2. With that scene selected: **Sources → + → Browser** → fill in as in the table → **OK** → rename it `Studio Chat Frame`.
+3. **Sources → + → Browser** → fill in as in the table → **OK** → rename it `Studio YouTube Chat`.
    It must be **above** `Studio Chat Frame` in the Sources list.
 
 **B. Put the chat box in your main scene**
@@ -293,7 +295,7 @@ the URL is `https://www.youtube.com/live_chat?is_popout=1&v=AbCdEfGhIjK`. You on
 
 **C. QR cards** (one per QR in `config.js`)
 
-6. **Sources → + → Browser** → name `Studio QR - <name>`, using the QR's `"name"` from `config.js` (e.g. `Studio QR - Main`) → fill in as in the table → **OK**.
+6. **Sources → + → Browser** → fill in as in the table → **OK** → rename it `Studio QR - <name>`, using the QR's `"name"` from `config.js` (e.g. `Studio QR - Main`).
 7. Repeat step 6 for every other QR (change the `?id=`). Leave only one of them visible (eye icon).
 
 ### Using it in more scenes
