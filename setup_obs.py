@@ -152,6 +152,11 @@ async def main():
         async def ensure_input(in_scene, name, kind, settings, new_only=None):
             if name in inputs:
                 await obs.call("SetInputSettings", {"inputName": name, "inputSettings": settings})
+                if kind == "browser_source":  # same settings -> OBS keeps the old page; reload so config.js changes show
+                    try:
+                        await obs.call("PressInputPropertiesButton", {"inputName": name, "propertyName": "refreshnocache"})
+                    except RuntimeError:
+                        pass
                 sid = await item_id(in_scene, name)
                 print("  updated", name)
             else:
