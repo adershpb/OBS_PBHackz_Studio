@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Studio Chat Frame</title>
+  <!-- OBS Browser Source size: 360 x 684 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/chat-frame.css">
+</head>
+<body>
+  <section id="chat-frame">
+    <canvas id="pixfire"></canvas>
+    <canvas id="ledfire"></canvas>
+    <header class="chat-head">
+      <img class="hdr-logo" data-cfg-src="logo" alt="">
+      <div class="hdr-text">
+        <span class="t1" data-cfg-text="channelName"></span>
+        <span class="t2" data-cfg-text="chatLabel"></span>
+      </div>
+      <div class="live-pill" id="live"><i></i>LIVE</div>
+    </header>
+  </section>
+  <div id="chat-slot"></div>
+
+  <script src="../config.js"></script>
+  <script src="../config.local.js"></script>
+  <script src="js/brand.js"></script>
+  <script src="js/chat-frame.js"></script>
+</body>
+</html>

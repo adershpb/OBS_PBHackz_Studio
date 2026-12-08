@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Control</title>
+<!-- Add in OBS: Docks -> Custom Browser Docks -> URL = file:///<folder>/overlays/control.html -->
+<style>
+  :root { --primary:#ff9a00; --accent:#00ff9c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:12px; background:#0d1014; color:#fff; font:600 14px "Segoe UI",sans-serif; }
+  h2 { margin:0 0 12px; font-size:15px; letter-spacing:2px; color:var(--primary); display:flex; align-items:center; gap:8px; }
+  #st { margin-left:auto; font-size:11px; padding:2px 8px; border-radius:99px; background:#333; letter-spacing:1px; }
+  #st.ok { background:#063; color:#7fffc4; } #st.bad { background:#600; color:#fbb; }
+  .lbl { font-size:12px; color:#aaa; margin:12px 0 6px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  button { padding:10px 6px; border:0; border-radius:8px; font:700 13px "Segoe UI",sans-serif; cursor:pointer; letter-spacing:1px; background:#2a2f36; color:#fff; }
+  button.on { background:var(--accent); color:#000; box-shadow:0 0 12px var(--accent); }
+  button.off { background:#3a1418; color:#ff9aa2; }
+  button.off.on { background:#e11d2a; color:#fff; box-shadow:0 0 12px #e11d2a; }
+  button:active { transform:scale(.96); }
+  input { width:100%; padding:9px; border-radius:8px; border:1px solid #333; background:#05070a; color:#fff; font:13px "Segoe UI",sans-serif; }
+  .set { margin-top:6px; width:100%; background:#e11d2a; }
+  #msg { margin-top:8px; font-size:12px; color:#aaa; min-height:16px; }
+</style>
+</head>
+<body>
+  <h2><span id="cn">STUDIO</span> <span id="st">…</span></h2>
+
+  <div class="lbl">QR CODE (ON / OFF)</div>
+  <div class="grid" id="qrBtns"></div>
+
+  <div class="lbl">YouTube live link — paste it for every stream</div>
+  <input id="url" placeholder="https://youtube.com/live/xxxxxxxxxxx">
+  <button class="set" id="setChat">SET CHAT</button>
+  <div id="msg"></div>
+
+<script src="../config.js"></script>
+<script src="../config.local.js"></script>
+<script src="../local.config.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/obsws.js"></script>
+<script>
+  // Source names must match setup_obs.py
+  const NAMES = { chat: "Studio YouTube Chat", qr: (q) => "Studio QR - " + (q.name || q.id) };
+
+  const C = window.STUDIO_CONFIG || {}, L = window.STUDIO_LOCAL;
+  const st = document.getElementById("st"), msg = document.getElementById("msg");
+  document.getElementById("cn").textContent = C.channelName || "STUDIO";
+  const say = (t) => (msg.textContent = t);
+
+  if (!L) { st.textContent = "NO PASSWORD"; st.className = "bad"; say("local.config.js not found — see README step 4"); }
+  const obs = L && new OBSWS({
+    host: L.obsHost || "127.0.0.1", port: L.obsPort || 4455, password: L.obsPassword, events: 0,
+    onStatus: (s) => { st.textContent = s.toUpperCase(); st.className = s === "connected" ? "ok" : s === "bad password" ? "bad" : ""; if (s === "connected") refresh(); },
+  });
+
+  // ---- QR buttons ----
+  const box = document.getElementById("qrBtns");
+  const qrs = C.qrCodes || [];
+  const buttons = {};
+  qrs.forEach((q) => {
+    const b = document.createElement("button");
+    b.textContent = (q.name || q.id).toUpperCase();
+    b.onclick = () => showOnly(q.id);
+    box.appendChild(b); buttons[q.id] = b;
+  });
+  const offBtn = document.createElement("button");
+  offBtn.className = "off"; offBtn.textContent = "QR OFF";
+  offBtn.onclick = () => showOnly(null);
+  box.appendChild(offBtn);
+
+  async function getItems() {
+    const { currentProgramSceneName: scene } = await obs.call("GetCurrentProgramScene");
+    const { sceneItems } = await obs.call("GetSceneItemList", { sceneName: scene });
+    return { scene, sceneItems };
+  }
+  async function refresh() {
+    try {
+      const { sceneItems } = await getItems();
+      let any = false;
+      qrs.forEach((q) => {
+        const it = sceneItems.find((s) => s.sourceName === NAMES.qr(q));
+        const on = !!(it && it.sceneItemEnabled);
+        buttons[q.id].classList.toggle("on", on); any = any || on;
+      });
+      offBtn.classList.toggle("on", !any);
+    } catch (e) {}
+  }
+  async function showOnly(id) {
+    if (!obs || !obs.ready) return say("Not connected to OBS yet");
+    try {
+      const { scene, sceneItems } = await getItems();
+      let found = false;
+      for (const q of qrs) {
+        const it = sceneItems.find((s) => s.sourceName === NAMES.qr(q));
+        if (!it) continue;
+        found = true;
+        await obs.call("SetSceneItemEnabled", { sceneName: scene, sceneItemId: it.sceneItemId, sceneItemEnabled: q.id === id });
+      }
+      say(found ? (id ? "QR ON ✔" : "QR OFF ✔") : `No QR sources in scene "${scene}" — run setup_obs.py`);
+      refresh();
+    } catch (e) { say("Error: " + (e.comment || e.message)); }
+  }
+  setInterval(() => obs && obs.ready && refresh(), 3000);
+
+  // ---- YouTube chat link ----
+  function videoId(s) {
+    s = s.trim();
+    if (/^[\w-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);
+    return m && m[1];
+  }
+  document.getElementById("setChat").onclick = async () => {
+    const id = videoId(document.getElementById("url").value);
+    if (!id) return say("Invalid link — paste a YouTube live link");
+    if (!obs || !obs.ready) return say("Not connected to OBS yet");
+    try {
+      await obs.call("SetInputSettings", { inputName: NAMES.chat,
+        inputSettings: { url: `https://www.youtube.com/live_chat?is_popout=1&v=${id}`, is_local_file: false } });
+      say("Chat set ✔ (" + id + ")");
+    } catch (e) { say("Error: " + (e.comment || e.message)); }
+  };
+</script>
+</body>
+</html>

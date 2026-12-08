@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio Preview</title>
+<!-- Double-click this file to see your overlay in Chrome/Edge before adding it to OBS. -->
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #view { position: relative; width: 1920px; height: 1080px; transform-origin: 0 0;
+          background: #111 url("assets/demo_bg.jpg") center / cover no-repeat; }
+  iframe { position: absolute; border: 0; background: transparent; }
+  #frame { width: 360px; height: 684px; }
+  #qr { width: 360px; height: 380px; }
+  #help { position: fixed; left: 12px; bottom: 12px; font: 600 14px "Segoe UI", sans-serif; color: #fff;
+          background: rgba(0,0,0,.75); padding: 8px 12px; border-radius: 8px; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="view">
+  <iframe id="frame" src="overlays/chat-frame.html?demo=1"></iframe>
+  <iframe id="qr"></iframe>
+</div>
+<div id="help"></div>
+<script src="config.js"></script>
+<script src="config.local.js"></script>
+<script>
+  const C = Object.assign(window.STUDIO_CONFIG || {}, window.STUDIO_CONFIG_LOCAL || {});
+  const view = document.getElementById("view"), qr = document.getElementById("qr"), frame = document.getElementById("frame");
+  const cp = C.chatBoxPosition || { x: 1540, y: 20 }, qp = C.qrPosition || { x: 1540, y: 700 };
+  Object.assign(frame.style, { left: cp.x + "px", top: cp.y + "px" });
+  Object.assign(qr.style, { left: qp.x + "px", top: qp.y + "px" });
+  const list = C.qrCodes || [];
+  const show = (k) => {
+    if (k < 0 || !list[k]) { qr.style.display = "none"; qr.src = "about:blank"; return; }
+    qr.style.display = ""; qr.src = "overlays/qr.html?id=" + encodeURIComponent(list[k].id);
+  };
+  show(0);
+  document.getElementById("help").textContent =
+    list.map((q, k) => `${k + 1} = ${q.name || q.id}`).join("   ") + "   0 = QR OFF   F = flare";
+  const key = (e) => {
+    if (e.key === "0") show(-1);
+    else if (/^[1-9]$/.test(e.key)) show(+e.key - 1);
+    else if (e.key === "f" || e.key === "F") { try { qr.contentWindow.dispatchEvent(new KeyboardEvent("keydown", { key: "f" })); } catch (_) {} }
+  };
+  addEventListener("keydown", key);
+  [qr, frame].forEach((f) => f.addEventListener("load", () => { try { f.contentWindow.addEventListener("keydown", key); } catch (_) {} }));
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); view.style.transform = `scale(${s})`; };
+  addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

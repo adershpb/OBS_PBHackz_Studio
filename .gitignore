@@ -1,0 +1,16 @@
+# private OBS password + private config (real QR codes)
+local.config.js
+config.local.js
+# your own QR images (only the sample is shared)
+assets/qr_*.png
+!assets/qr_example.png
+# python
+.venv/
+__pycache__/
+*.pyc
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+# notes for Claude (local only)
+CLAUDE.md

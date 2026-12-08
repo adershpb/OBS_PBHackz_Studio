@@ -1,0 +1,5 @@
+# setup_obs.py
+websockets
+# crop_qr.py
+pillow
+opencv-python

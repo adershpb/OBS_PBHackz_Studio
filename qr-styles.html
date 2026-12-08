@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>QR card styles</title>
+  <!-- Open in a browser to compare QR effects + title fonts. Pick one, then set "qrEffect" / "qrFont" in config.js -->
+  <style>
+    body { margin: 0; padding: 24px; background: #111 url(assets/demo_bg.jpg) center/cover fixed; font: 600 16px "Segoe UI", sans-serif; color: #fff; }
+    h2 { margin: 8px 0 12px; font-size: 18px; letter-spacing: 1px; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    figure { margin: 0; }
+    figcaption { text-align: center; margin-top: 6px; font-size: 15px; }
+    figcaption code { color: #00ff9c; }
+    iframe { width: 360px; height: 380px; border: 0; background: transparent; display: block; }
+    button { font: inherit; padding: 6px 16px; border-radius: 8px; border: 0; background: #ff9a00; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <button onclick="document.querySelectorAll('iframe').forEach(f => f.src = f.src)">↻ Replay all</button>
+  <h2>Effect — config.js "qrEffect"</h2>
+  <div class="row" id="fx"></div>
+  <h2>Title font — config.js "qrFont"</h2>
+  <div class="row" id="fonts"></div>
+  <script src="config.js"></script>
+  <script src="config.local.js"></script>
+  <script>
+    const C = Object.assign(window.STUDIO_CONFIG || {}, window.STUDIO_CONFIG_LOCAL || {});
+    const id = encodeURIComponent(((C.qrCodes || [])[0] || {}).id || "");
+    const add = (row, q, label) => document.getElementById(row).insertAdjacentHTML("beforeend",
+      `<figure><iframe src="overlays/qr.html?id=${id}&${q}"></iframe><figcaption>${label}</figcaption></figure>`);
+    ["drip", "orbit", "cyber", "fire"].forEach((fx) => add("fx", "fx=" + fx, `<code>"${fx}"</code>`));
+    ["pixel", "anton", "orbitron", "russo", "bungee"].forEach((f) => add("fonts", "fx=orbit&font=" + f, `<code>"${f}"</code>`));
+  </script>
+</body>
+</html>

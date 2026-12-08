@@ -1,0 +1,377 @@
+/* QR card — OBS Browser Source size 360 x 380.
+   Effect = body class fx-drip / fx-orbit / fx-cyber / fx-fire (set by qr.js from config "qrEffect") */
+:root {
+  --primary: #ff9a00;
+  --gold: #ffd04d;
+  --accent: #00ff9c;
+  --ink: #07090c;
+  --head: "Bungee", "Impact", "Arial Black", sans-serif;
+  --ui: "Rajdhani", "Segoe UI", sans-serif;
+}
+html, body { margin: 0; width: 360px; height: 380px; overflow: hidden; background: transparent; }
+
+#stage {
+  position: relative;
+  width: 360px; height: 380px;
+  font-family: var(--ui);
+  color: #fff;
+}
+/* soft dark smoke behind everything: keeps effects + text readable on any screen */
+#stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(58% 54% at 50% 52%, rgba(5,6,8,.92), rgba(5,6,8,.78) 55%, rgba(5,6,8,.35) 80%, rgba(5,6,8,0) 100%);
+  opacity: 0;
+  animation: fadeIn .5s .1s forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+#stage.shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake {
+  10%, 90% { transform: translate(-1px, 1px); }
+  20%, 80% { transform: translate(3px, -2px); }
+  30%, 50%, 70% { transform: translate(-5px, 2px); }
+  40%, 60% { transform: translate(5px, -1px); }
+}
+
+#fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* ---------- title (font from config "qrFont", set by qr.js) ---------- */
+#title3d {
+  position: absolute; left: 0; right: 0; top: 12px;
+  z-index: 4;
+  margin: 0;
+  text-align: center;
+  height: 46px;
+  font-family: var(--head);
+  font-weight: var(--head-weight, 400);
+  font-size: var(--head-size, 30px);
+  letter-spacing: var(--head-track, 1px);
+  line-height: 46px;
+  white-space: nowrap;
+}
+#title3d .l {
+  display: inline-block;
+  /* neon tube: pale core + layered glow */
+  --neon: #ff7a00; --neon-deep: #ff3c00;
+  color: #ffe9d1;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px var(--neon),
+    0 0 10px var(--neon),
+    0 0 20px var(--neon),
+    0 0 34px var(--neon-deep),
+    0 0 54px var(--neon-deep);
+  opacity: 0;
+  animation: pop .55s cubic-bezier(.2,.9,.25,1) forwards;
+  animation-delay: calc(.7s + var(--i) * .045s);
+}
+#title3d .l.g {                 /* second part = white neon, flickers now and then like a real tube */
+  --neon: #fff4e6; --neon-deep: #ff8a00;
+  color: #ffffff;
+  animation: pop .55s cubic-bezier(.2,.9,.25,1) forwards, neonFlicker 7s 2.5s infinite;
+  animation-delay: calc(.7s + var(--i) * .045s), 2.5s;
+}
+@keyframes neonFlicker {
+  0%, 18%, 20%, 23%, 60%, 100% { opacity: 1; }
+  19%, 22%                     { opacity: .35; text-shadow: 0 0 1px #fff; }
+}
+#title3d .sp { display: inline-block; width: .32em; }
+@keyframes pop {
+  from { transform: translateY(14px) scale(.9); filter: blur(6px); opacity: 0; }
+  to   { transform: none; filter: none; opacity: 1; }
+}
+#stage.flare #title3d { animation: flash .6s ease-out; }
+@keyframes flash { 30% { filter: brightness(1.7) drop-shadow(0 0 14px var(--primary)); } }
+
+/* ---------- card ---------- */
+.card-wrap {
+  position: absolute;
+  left: 77px; top: 74px;
+  width: 206px; height: 206px;
+  perspective: 800px;
+  z-index: 3;
+}
+#card {
+  position: absolute; inset: 0;
+  border-radius: 16px;
+  background: #fff;
+  padding: 7px;
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--accent),
+    0 0 18px 4px color-mix(in srgb, var(--accent) 60%, transparent),
+    0 0 40px 8px rgba(255,120,0,.45),
+    0 14px 28px rgba(0,0,0,.6);
+  overflow: hidden;
+  transform-origin: 50% 0%;
+  animation:
+    drop .7s cubic-bezier(.3,1.5,.5,1) both,
+    hover 5s 1.2s ease-in-out infinite;
+}
+@keyframes drop {
+  0%   { transform: translateY(-260px) rotateX(95deg) scale(.6); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+#card img { width: 100%; height: 100%; display: block; }
+#card::after {               /* glossy sweep */
+  content: "";
+  position: absolute; top: -50%; left: -60%;
+  width: 40%; height: 200%;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
+  transform: rotate(20deg);
+  animation: gloss 6s 1.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes gloss { 0%, 70% { left: -60%; } 100% { left: 140%; } }
+
+/* shockwave rings on impact / flare */
+.ring {
+  position: absolute; inset: -6px;
+  border-radius: 20px;
+  border: 3px solid var(--primary);
+  opacity: 0;
+  pointer-events: none;
+}
+.ring.r2 { border-color: var(--gold); }
+#stage.impact .ring    { animation: ring .8s ease-out; }
+#stage.impact .ring.r2 { animation: ring 1s .12s ease-out; }
+@keyframes ring {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* ---------- bear ----------
+   Box 150 x 136; the logo is drawn at (0,46) 104 x 90 on #bearcv, the free space above is for cigarette smoke.
+   Layers: .bear = entrance drop (once) · .bear-flip = jump-spin on each flare · #bearcv = idle tilt/breathing */
+.bear {
+  position: absolute;
+  left: 0; top: 150px;
+  width: 150px; height: 136px;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 52px 136px;                 /* feet: squash happens on the ground */
+  animation: bearDrop 1.25s .85s both;
+}
+.bear-flip { position: absolute; inset: 0; transform-origin: 52px 91px; }
+#bearcv {
+  position: absolute; inset: 0; width: 150px; height: 136px;
+  transform-origin: 52px 91px;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,120,0,.45));
+  animation: bearIdle 5s 2.2s ease-in-out infinite;
+}
+@keyframes bearDrop {
+  0%   { transform: perspective(500px) translateY(-250px) rotateY(-540deg) scale(.85); opacity: 0;
+         animation-timing-function: cubic-bezier(.5,0,.9,.5); }
+  8%   { opacity: 1; }
+  42%  { transform: perspective(500px) translateY(0) rotateY(0deg) scale(1.22, .76);
+         animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  60%  { transform: perspective(500px) translateY(-28px) scale(.93, 1.1);
+         animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  74%  { transform: perspective(500px) translateY(0) scale(1.08, .93);
+         animation-timing-function: ease-out; }
+  87%  { transform: perspective(500px) translateY(-4px) scale(1); }
+  100% { transform: perspective(500px) translateY(0) scale(1); opacity: 1; }
+}
+#stage.bearjump .bear-flip { animation: bearFlip 1s; }
+@keyframes bearFlip {
+  0%   { transform: perspective(500px) scale(1); animation-timing-function: ease-out; }
+  12%  { transform: perspective(500px) scale(1.12, .86); animation-timing-function: cubic-bezier(.2,.8,.4,1); }
+  45%  { transform: perspective(500px) translateY(-38px) rotateY(200deg) scale(1); animation-timing-function: cubic-bezier(.6,0,.8,.5); }
+  72%  { transform: perspective(500px) translateY(0) rotateY(360deg) scale(1.14, .84); animation-timing-function: ease-out; }
+  86%  { transform: perspective(500px) translateY(-6px) rotateY(360deg) scale(.97, 1.04); }
+  100% { transform: perspective(500px) rotateY(360deg) scale(1); }
+}
+@keyframes bearIdle {
+  0%, 50%, 100% { transform: perspective(500px) rotateY(0deg) scale(1); }
+  25%           { transform: perspective(500px) rotateY(-15deg) translateY(-4px) scale(1.035); }
+  75%           { transform: perspective(500px) rotateY(15deg) translateY(-4px) scale(1.035); }
+}
+/* landing shockwave under the feet */
+.bear-shock {
+  position: absolute; left: 2px; top: 122px; width: 100px; height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--primary);
+  box-shadow: 0 0 12px var(--primary), inset 0 0 8px color-mix(in srgb, var(--gold) 70%, transparent);
+  opacity: 0;
+}
+#stage.bearshock .bear-shock { animation: shock .7s ease-out; }   /* qr.js adds .bearshock at each landing */
+@keyframes shock {
+  0%   { opacity: 1; transform: scale(.3); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* ---------- caption ---------- */
+.sub {
+  position: absolute; left: 0; right: 0; top: 304px;
+  z-index: 4;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 10px rgba(255,120,0,.7);
+  opacity: 0;
+  animation: subIn .5s 1.3s ease-out forwards;
+}
+.sub b { color: var(--primary); }
+@keyframes subIn { from { opacity: 0; letter-spacing: 14px; } to { opacity: 1; } }
+
+body.no-mascot .bear { display: none; }
+/* "mascotFx": false -> plain mascot: simple fade-in, no drop/spin, no idle sway, no jump, no shockwave */
+body.mascot-still .bear { animation: stillIn .6s .85s both; }
+body.mascot-still #bearcv { animation: none; }
+body.mascot-still .bear-flip, body.mascot-still .bear-shock { animation: none !important; }
+@keyframes stillIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* =====================================================================
+   EFFECTS. Layers that belong to one effect are hidden unless its body class is set.
+   ===================================================================== */
+.grid, .goo-wrap, .halo, .hud { display: none; }
+
+/* shared "modern" entrance: soft rise out of a blur (drip + orbit) */
+@keyframes rise {
+  from { transform: translateY(22px) scale(.86); filter: blur(10px); opacity: 0; }
+  to   { transform: none; filter: none; opacity: 1; }
+}
+
+/* ---------- DRIP: molten lava melting off the card ---------- */
+:root { --lava-hot: #fff1a8; --lava-1: #ffc21a; --lava-2: #ff6a00; --lava-3: #e3260b; --lava-crust: #8f1200; }
+body.fx-drip .goo-wrap {
+  display: block;
+  position: absolute; left: 50px; top: 50px; width: 260px; height: 330px;
+  z-index: 2;
+  filter: drop-shadow(0 0 6px rgba(255,110,0,.85)) drop-shadow(0 0 16px rgba(255,60,0,.45));
+  animation: pour 1s .35s cubic-bezier(.5,0,.3,1) both;
+}
+@keyframes pour { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20px); } }
+.goo { position: absolute; inset: 0; filter: url(#goo); }
+.lip {                       /* the liquid "skin" around the card (card is 8px smaller on every side) */
+  position: absolute; left: 19px; top: 16px; width: 222px; height: 230px;
+  border-radius: 24px;
+  /* molten bands that keep flowing downwards */
+  background: linear-gradient(180deg, var(--lava-1), var(--lava-2) 18%, var(--lava-3) 34%, var(--lava-2) 50%,
+                                      var(--lava-1) 66%, var(--lava-hot) 74%, var(--lava-2) 86%, var(--lava-1));
+  background-size: 100% 300%;
+  animation: flow 5s linear infinite;
+}
+@keyframes flow { from { background-position: 0 0; } to { background-position: 0 150%; } }
+.drop {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, var(--lava-hot), var(--lava-1) 30%, var(--lava-2) 62%, var(--lava-3));
+  transform-origin: 50% 0;
+  animation: drip var(--dur) var(--delay) cubic-bezier(.55,0,.85,.45) infinite both;
+}
+.drop.once { animation-iteration-count: 1; }
+@keyframes drip {
+  0%   { transform: translateY(0) scale(.45); }
+  45%  { transform: translateY(calc(var(--fall) * .18)) scale(.8, 1.45); }
+  100% { transform: translateY(var(--fall)) scale(.3, .55); }
+}
+.bulge {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--lava-1), var(--lava-2) 55%, var(--lava-3));
+  animation: wobble var(--dur) ease-in-out infinite alternate;
+}
+@keyframes wobble { from { transform: translateY(-3px) scale(.75); } to { transform: translateY(2px) scale(1.1, 1.2); } }
+body.fx-drip #card {
+  box-shadow: 0 0 0 3px var(--ink), 0 0 26px 2px rgba(255,90,0,.5), 0 14px 28px rgba(0,0,0,.55);
+  animation: rise .8s cubic-bezier(.2,.9,.2,1) both;
+}
+
+/* ---------- ORBIT: two light comets racing round a glass rim ---------- */
+@property --ang { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+body.fx-orbit .halo {
+  display: block;
+  position: absolute; inset: -8px;
+  border-radius: 23px;
+  background:
+    conic-gradient(from var(--ang),
+      transparent 0 6%, var(--primary) 28%, var(--gold) 38%, #fff 40%, transparent 40.6%,
+      transparent 52%, var(--accent) 80%, #fff 90%, transparent 90.6%),
+    linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.16));
+  animation: spin 3.4s linear infinite, haloIn .7s .45s both;
+}
+body.fx-orbit .halo::before {          /* bloom */
+  content: ""; position: absolute; inset: -4px; border-radius: inherit;
+  background: inherit;
+  filter: blur(14px);
+}
+@keyframes spin { to { --ang: 360deg; } }
+@keyframes haloIn { from { opacity: 0; transform: scale(.9); } }
+body.fx-orbit #card {
+  box-shadow: 0 0 0 3px var(--ink), 0 16px 30px rgba(0,0,0,.6);
+  animation: rise .8s cubic-bezier(.2,.9,.2,1) both;
+}
+body.fx-orbit .card-wrap, body.fx-cyber .card-wrap { animation: hover 5s 1.4s ease-in-out infinite; }
+body.fx-orbit #card::after, body.fx-cyber #card::after { animation-delay: 2.2s; }
+#stage.impact .halo::before { animation: haloFlash .8s ease-out; }
+@keyframes haloFlash { 30% { filter: blur(20px) brightness(2.2); inset: -14px; } }
+
+/* ---------- CYBER: HUD brackets, synthwave grid, glitch bursts ---------- */
+body.fx-cyber .grid {
+  display: block;
+  position: absolute; inset: 0; z-index: 0;
+  perspective: 300px; perspective-origin: 50% 150px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 195px, #000 250px);
+          mask-image: linear-gradient(to bottom, transparent 195px, #000 250px);
+  animation: fadeIn .6s .3s both;
+  opacity: 0;
+}
+body.fx-cyber .grid::before {
+  content: "";
+  position: absolute; left: -220px; width: 800px; top: 200px; height: 260px;
+  transform-origin: 50% 0;
+  transform: rotateX(80deg);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 45%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent) 2px, transparent 2px);
+  background-size: 34px 34px;
+  animation: gridRun .9s linear infinite;
+}
+@keyframes gridRun { to { background-position: 0 34px; } }
+body.fx-cyber .hud {
+  display: block;
+  position: absolute; width: 24px; height: 24px;
+  border: 3px solid var(--accent);
+  filter: drop-shadow(0 0 5px var(--accent));
+  animation: hudIn .45s .55s cubic-bezier(.2,1.4,.4,1) both, hudPulse 2.2s 1.2s ease-in-out infinite;
+}
+.hud.tl { left: -17px;  top: -17px;    border-right: 0; border-bottom: 0; --hx: -26px; --hy: -26px; }
+.hud.tr { right: -17px; top: -17px;    border-left: 0;  border-bottom: 0; --hx: 26px;  --hy: -26px; }
+.hud.bl { left: -17px;  bottom: -17px; border-right: 0; border-top: 0;    --hx: -26px; --hy: 26px; }
+.hud.br { right: -17px; bottom: -17px; border-left: 0;  border-top: 0;    --hx: 26px;  --hy: 26px; }
+@keyframes hudIn { from { transform: translate(var(--hx), var(--hy)) scale(1.5); opacity: 0; } }
+@keyframes hudPulse { 50% { transform: translate(calc(var(--hx) * -.12), calc(var(--hy) * -.12)); } }
+body.fx-cyber #card {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 5px var(--accent),
+    0 0 22px 4px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 14px 28px rgba(0,0,0,.6);
+  animation: glitchIn .6s .1s steps(1, end) both;
+}
+@keyframes glitchIn {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; clip-path: inset(0 0 72% 0);  transform: translateX(-9px); }
+  30%  { clip-path: inset(38% 0 22% 0);            transform: translateX(7px); }
+  45%  { clip-path: inset(0 0 40% 0);              transform: translateX(-4px); }
+  60%  { clip-path: inset(60% 0 0 0);              transform: translateX(3px); }
+  75%  { clip-path: inset(-40px);                  transform: translateX(-1px); }
+  100% { opacity: 1; clip-path: inset(-40px);      transform: none; }
+}
+#stage.glitch { animation: glitch .42s steps(1, end); }
+@keyframes glitch {
+  0%   { transform: translateX(-4px); clip-path: inset(8% 0 52% 0);
+         filter: drop-shadow(3px 0 0 rgba(255,0,90,.85)) drop-shadow(-3px 0 0 rgba(0,240,255,.85)); }
+  18%  { transform: translateX(5px);  clip-path: inset(46% 0 14% 0); }
+  36%  { transform: translateX(-2px); clip-path: inset(0);
+         filter: drop-shadow(-4px 0 0 rgba(255,0,90,.85)) drop-shadow(4px 0 0 rgba(0,240,255,.85)); }
+  54%  { transform: none; filter: none; }
+  72%  { transform: translateX(3px);  clip-path: inset(68% 0 4% 0);
+         filter: drop-shadow(3px 0 0 rgba(255,0,90,.85)) drop-shadow(-3px 0 0 rgba(0,240,255,.85)); }
+  86%, 100% { transform: none; clip-path: none; filter: none; }
+}

@@ -1,0 +1,76 @@
+/* YouTube popout-chat skin. setup_obs.py puts this into the "Custom CSS" box of the chat source
+   and adds your config.js colours as --pb-primary / --pb-accent / --pb-gold.
+   (Manual setup: paste this whole file into the chat source's Custom CSS.) */
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap");
+
+html, body, yt-live-chat-app, yt-live-chat-renderer,
+#contents.yt-live-chat-renderer, #chat.yt-live-chat-renderer,
+yt-live-chat-item-list-renderer, #item-scroller, #items,
+yt-live-chat-item-list-renderer #contents {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+body { overflow: hidden !important; margin: 0 !important; }
+
+/* hide YouTube chrome */
+yt-live-chat-header-renderer, #input-panel, yt-live-chat-message-input-renderer,
+yt-live-chat-ticker-renderer, #ticker, #panel-pages, #show-more,
+yt-live-chat-viewer-engagement-message-renderer, yt-live-chat-banner-manager,
+yt-live-chat-restricted-participation-renderer, #separator, #reaction-control-panel-overlay,
+yt-reaction-control-panel-overlay-view-model, #timestamp, #menu, #chat-badges {
+  display: none !important;
+}
+#item-scroller { overflow: hidden !important; }
+
+/* message bubble */
+yt-live-chat-text-message-renderer,
+yt-live-chat-paid-message-renderer,
+yt-live-chat-membership-item-renderer {
+  font-family: "Rajdhani", "Segoe UI", sans-serif !important;
+  background: linear-gradient(90deg, rgba(28, 28, 32, .9), rgba(18, 18, 22, .86)) !important;
+  border: 1px solid rgba(255, 255, 255, .06) !important;
+  border-left: 3px solid var(--pb-primary, #ff9a00) !important;
+  border-radius: 12px !important;
+  margin: 6px 4px !important;
+  padding: 8px 12px 8px 10px !important;
+  box-shadow: 0 6px 14px rgba(0,0,0,.35) !important;
+  animation: pbIn .5s cubic-bezier(.2,.9,.25,1) both, pbGlow 1.4s ease-out both;
+}
+@keyframes pbIn { from { opacity: 0; transform: translateX(36px); } }
+@keyframes pbGlow { from { box-shadow: 0 0 0 1px rgba(255,140,0,.6), 0 0 18px rgba(255,110,0,.45); } }
+
+yt-live-chat-text-message-renderer #author-photo {
+  width: 28px !important; height: 28px !important;
+  border: 2px solid rgba(255, 154, 0, .85); border-radius: 50%;
+  margin-right: 10px !important;
+}
+yt-live-chat-text-message-renderer #author-photo img { width: 28px !important; height: 28px !important; }
+
+yt-live-chat-text-message-renderer #author-name {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--pb-primary, #ff9a00) !important;
+  text-shadow: 0 1px 2px #000;
+}
+yt-live-chat-text-message-renderer #message {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #f3f3f3 !important;
+  text-shadow: 0 1px 2px #000;
+}
+yt-live-chat-text-message-renderer #message img.emoji { width: 20px !important; height: 20px !important; }
+
+/* channel owner (you) */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  border-left-color: var(--pb-gold, #ffd04d) !important;
+  background: linear-gradient(90deg, rgba(60, 36, 4, .92), rgba(30, 20, 6, .88)) !important;
+}
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name { color: var(--pb-gold, #ffd04d) !important; background: none !important; }
+/* moderators */
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name { color: #5ec8ff !important; }
+/* members */
+yt-live-chat-text-message-renderer[author-type="member"] #author-name { color: #ffb36b !important; }
+
+/* super chats keep YouTube colour but get the neon edge */
+yt-live-chat-paid-message-renderer { border-left-color: var(--pb-gold, #ffd04d) !important; }

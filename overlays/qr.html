@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Studio QR Card</title>
+  <!-- OBS Browser Source size: 360 x 380.  Pick the QR with ?id=<id from config.js>  e.g. qr.html?id=main
+       Effect comes from config.js "qrEffect" (drip / orbit / cyber / fire); override with &fx=orbit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Orbitron:wght@900&family=Russo+One&family=Bungee&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/qr.css">
+</head>
+<body>
+  <!-- "goo" filter: blurs the liquid layer then sharpens alpha -> blobs melt together like liquid -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="goo" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
+    </filter>
+  </svg>
+  <div id="stage">
+    <div class="grid"></div>
+    <canvas id="fx"></canvas>
+    <div class="goo-wrap"><div class="goo" id="liquid"><div class="lip"></div></div></div>
+    <h1 id="title3d"></h1>
+    <div class="card-wrap">
+      <div class="halo"></div>
+      <div id="card"><img id="qrimg" alt="QR code"></div>
+      <i class="hud tl"></i><i class="hud tr"></i><i class="hud bl"></i><i class="hud br"></i>
+      <div class="ring"></div><div class="ring r2"></div>
+    </div>
+    <!-- mascot: drawn on a canvas (glint, sparkles, smoke); the <img> is only the image source -->
+    <div class="bear"><i class="bear-shock"></i><div class="bear-flip"><canvas id="bearcv"></canvas></div></div>
+    <img id="bearimg" data-cfg-src="mascot" alt="" hidden>
+    <div class="sub" id="caption"></div>
+  </div>
+  <script src="../config.js"></script>
+  <script src="../config.local.js"></script>
+  <script src="js/brand.js"></script>
+  <script src="js/qr.js"></script>
+</body>
+</html>
