@@ -201,13 +201,22 @@ The dock has:
 
 ### First time: connect OBS to YouTube
 1. OBS → **Settings → Stream**
-2. **Service:** YouTube - RTMPS → **Connect Account (recommended)** → sign in with Google
+2. **Service:** YouTube - RTMPS → **Connect Account (recommended)** → pick your channel's Google account in the browser
+   → **Continue** → OK
    *(or: YouTube Studio → Create → Go live → copy the stream key and paste it into OBS)*
+3. OBS then adds its own **Chat** and **YouTube Live Control Panel** docks. You can close them (the **Docks** menu
+   brings them back); if the floating Chat dock covers **Studio Control**, drag it away first.
 
 ### Every stream
-1. Create the stream in YouTube Studio. **For testing, set it to "Unlisted"** so nobody else sees it.
+1. Create a **new** broadcast. **For testing, set it to "Unlisted"** so nobody else sees it.
+   - Easiest (account connected): OBS → **Manage Broadcast** → Title → **Privacy: Unlisted** →
+     **No, it's not made for kids** → **Create broadcast**.
+   - Or in YouTube Studio: **Create → Go live → Manage → Schedule stream**.
    > ⚠️ **Don't** mark it **"Made for kids"**. Live chat is disabled on those streams.
-2. Copy the stream link, e.g. `https://youtube.com/live/AbCdEfGhIjK`
+   > ⚠️ YouTube Studio's **Stream** tab reuses your *last* stream's title and privacy, which may be **Public**. For a test,
+   > make a new Unlisted broadcast as above instead of streaming to that one.
+2. Copy the stream link: YouTube Studio → **Create → Go live → Manage** → open the stream → **Share** (arrow icon) → copy.
+   It looks like `https://youtube.com/live/AbCdEfGhIjK`
 3. Paste it into the OBS **Studio Control** dock and press **SET CHAT** ✔
    - The full link or just the 11-character ID both work (`/live/…`, `watch?v=…` and `youtu.be/…` links too).
    - It **replaces** the previous stream's chat. Only the URL changes; the chat's look, size and position stay the same.
